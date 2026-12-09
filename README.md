@@ -10,7 +10,6 @@ Prototype for Opinodo's Build Challenge, December 2026.
 - `results.html` – fictional insurer offers; explains how a click earns money
 - `how.html` – money flow, plan, evidence, green and red flags, sources
 - `calculator.html` – what one US visit is worth (Step 0 and paid test)
-- `story.html` – how I got there (how AI was used)
 
 ## Demo only
 - Static HTML, CSS and JavaScript. No backend, no keys, no tracking.
