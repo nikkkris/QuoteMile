@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator – Opinodo Insurance Lab demo</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="demo-bar"><strong>Prototype for Opinodo's Build Challenge.</strong> Demo only: no data is sent anywhere and all insurers shown are fictional.</div>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">Opinodo <span>Insurance Lab</span></a>
+  <nav>
+    <a href="index.html">Demo site</a>
+    <a href="how.html">How we earn</a>
+    <a href="calculator.html" class="active">Calculator</a>
+    <a href="story.html">How I got there</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+  <span class="tag">For directors · change any number</span>
+  <h1>What is one US visit worth?</h1>
+  <p class="lead">Two small calculators. The first checks Step 0 (our own traffic). The second checks whether paid ads can work. Numbers marked "guess" are examples to play with; Step 0 will replace them with real ones.</p>
+
+  <h2>1 · Step 0: our own US traffic</h2>
+  <div class="calc">
+    <div class="card">
+      <div class="field"><label for="visits">US visits sent to the quote page per month</label><input id="visits" type="number" value="50000" min="0" step="1000"><div class="hint">We have about 500,000 US users a month across our sites (3-month average). 50,000 = one in ten.</div></div>
+      <div class="field"><label for="today">Revenue per US visit today, DKK</label><input id="today" type="number" value="0.42" min="0" step="0.01"><div class="hint">Opinodo data, US email users, 7 Nov–6 Dec 2026</div></div>
+      <div class="field"><label for="finish">Visitors who finish the quote form, % (guess)</label><input id="finish" type="number" value="10" min="0" max="100" step="1"></div>
+      <div class="field"><label for="cpf">Insurer offers clicked per finished form (guess)</label><input id="cpf" type="number" value="1" min="0" step="0.1"></div>
+      <div class="field"><label for="payout">Paid to us per insurer click, USD (guess)</label><input id="payout" type="number" value="1" min="0" step="0.1"><div class="hint">No reliable public number. Step 0 measures it.</div></div>
+      <div class="field"><label for="fx">DKK per USD</label><input id="fx" type="number" value="6.4" min="0" step="0.01"></div>
+    </div>
+    <div class="card out">
+      <div class="muted small">Insurance revenue per visit</div>
+      <div class="big" id="aRpv">–</div>
+      <div class="muted small" style="margin-top:10px">Extra revenue per month vs. today</div>
+      <div class="big" id="aDiff">–</div>
+      <div class="side-note small" style="margin-top:14px" id="aBreak">–</div>
+      <div class="verdict" id="aVerdict">–</div>
+    </div>
+  </div>
+
+  <h2>2 · Paid test: can bought clicks pay off?</h2>
+  <div class="calc">
+    <div class="card">
+      <div class="field"><label for="budget">Media budget per month, DKK</label><input id="budget" type="number" value="10000" min="0" step="1000"></div>
+      <div class="field"><label for="cpc">Cost per click, USD</label><input id="cpc" type="number" value="40" min="0" step="0.5">
+        <div class="presets">
+          <button type="button" data-cpc="40">"car insurance" on Google: $40</button>
+          <button type="button" data-cpc="5.42">All-industry Google average: $5.42</button>
+          <button type="button" data-cpc="2">Cheap long-tail click: $2 (guess)</button>
+        </div>
+        <div class="hint">$40: Ahrefs data via Fraud Blocker, Jan 2026. $5.42: WordStream 2026 benchmarks.</div>
+      </div>
+      <div class="field"><label for="rpv">Revenue per visitor, USD</label><input id="rpv" type="number" value="0.10" min="0" step="0.05"><div class="hint">People who search "car insurance quotes" finish the form far more often than email visitors, so this is higher for paid traffic. Only a test shows how much. <a href="#" id="useA">Use the result from calculator 1</a></div></div>
+    </div>
+    <div class="card out">
+      <div class="muted small">Visitors per month</div>
+      <div class="big" id="bVisitors">–</div>
+      <div class="muted small" style="margin-top:10px">Profit after media per month</div>
+      <div class="big" id="bProfit">–</div>
+      <div class="muted small" style="margin-top:10px">Margin on revenue</div>
+      <div class="big" id="bMargin">–</div>
+      <div class="side-note small" style="margin-top:14px" id="bNeed">–</div>
+      <div class="verdict" id="bVerdict">–</div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:20px">How to read it: paid ads only work if each visitor earns more than one click costs. That is why we test on our own traffic first and avoid the most expensive words.</p>
+</div></main>
+
+<footer><div class="wrap">Opinodo Build Challenge prototype · December 2026 · Not a real insurance service. Nothing on this site is an insurance offer or advice.</div></footer>
+
+<script>
+(function () {
+  function v(id) { var x = parseFloat(document.getElementById(id).value); return isNaN(x) ? 0 : x; }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  function dkk(x) { return Math.round(x).toLocaleString('en-US') + ' DKK'; }
+  function usd(x, d) { return '$' + x.toFixed(d === undefined ? 2 : d); }
+  var aRpvUsd = 0;
+
+  function calcA() {
+    var visits = v('visits'), today = v('today'), finish = v('finish') / 100, cpf = v('cpf'), payout = v('payout'), fx = v('fx');
+    var rpvDkk = finish * cpf * payout * fx;
+    aRpvUsd = fx ? rpvDkk / fx : 0;
+    set('aRpv', rpvDkk.toFixed(2) + ' DKK  (today ' + today.toFixed(2) + ')');
+    var diff = (rpvDkk - today) * visits;
+    set('aDiff', (diff >= 0 ? '+' : '') + dkk(diff));
+    var denom = finish * cpf * fx;
+    var be = denom > 0 ? today / denom : 0;
+    set('aBreak', denom > 0
+      ? 'Break-even: insurance beats today if one insurer click pays more than ' + usd(be) + ' (with ' + Math.round(finish * 100) + '% finishing the form).'
+      : 'Enter a form finish rate and clicks per form to see the break-even.');
+    var el = document.getElementById('aVerdict');
+    var good = rpvDkk > today;
+    el.className = 'verdict ' + (good ? 'good' : 'bad');
+    el.textContent = good ? 'Insurance would earn more per visit than today.' : 'Insurance would earn less per visit than today.';
+  }
+
+  function calcB() {
+    var budget = v('budget'), cpc = v('cpc'), rpv = v('rpv'), fx = v('fx');
+    var visitors = cpc > 0 && fx > 0 ? budget / (cpc * fx) : 0;
+    var revenue = visitors * rpv * fx;
+    var profit = revenue - budget;
+    set('bVisitors', Math.round(visitors).toLocaleString('en-US'));
+    set('bProfit', (profit >= 0 ? '+' : '') + dkk(profit));
+    var m = revenue > 0 ? profit / revenue * 100 : null; set('bMargin', m === null ? 'n/a' : (m < -100 ? 'below −100%' : Math.round(m) + '%'));
+    set('bNeed', 'To earn a 25% margin, each visitor must bring in ' + usd(cpc / 0.75) + ' (click cost ' + usd(cpc) + ' ÷ 0.75).');
+    var el = document.getElementById('bVerdict');
+    var good = revenue > 0 && profit / revenue >= 0.10;
+    el.className = 'verdict ' + (good ? 'good' : 'bad');
+    el.textContent = good ? 'Margin 10% or more: the budget rule says scale up.' : (profit >= 0 ? 'Positive but under 10%: keep the budget the same.' : 'Losing money: do not scale. Stop after month 4 if it stays like this.');
+  }
+
+  function all() { calcA(); calcB(); }
+  document.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', all); });
+  document.querySelectorAll('.presets button').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById('cpc').value = b.getAttribute('data-cpc'); all(); });
+  });
+  document.getElementById('useA').addEventListener('click', function (e) {
+    e.preventDefault(); document.getElementById('rpv').value = aRpvUsd.toFixed(2); all();
+  });
+  all();
+})();
+</script>
+</body>
+</html>

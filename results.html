@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your offers – Opinodo Insurance Lab demo</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="demo-bar"><strong>Prototype for Opinodo's Build Challenge.</strong> Demo only: no data is sent anywhere and all insurers shown are fictional.</div>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">Opinodo <span>Insurance Lab</span></a>
+  <nav>
+    <a href="index.html" class="active">Demo site</a>
+    <a href="how.html">How we earn</a>
+    <a href="calculator.html">Calculator</a>
+    <a href="story.html">How I got there</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap">
+  <h1 id="title">Insurers ready to quote you</h1>
+  <p class="lead" id="sub">Pick one or more insurers to see your price on their site.</p>
+
+  <div class="grid" style="grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap:24px" id="layout">
+    <div>
+      <div class="card offer">
+        <div class="mark" style="background:#1f6feb">A</div>
+        <div><strong>Demo Insurer A</strong> <span class="tag">Fictional</span><div class="small muted">Discounts for safe drivers · Online in minutes</div></div>
+        <button class="btn" data-name="Demo Insurer A">See my rate</button>
+      </div>
+      <div class="card offer">
+        <div class="mark" style="background:#0f766e">B</div>
+        <div><strong>Demo Insurer B</strong> <span class="tag">Fictional</span><div class="small muted">Bundle car and home · Local agents</div></div>
+        <button class="btn" data-name="Demo Insurer B">See my rate</button>
+      </div>
+      <div class="card offer">
+        <div class="mark" style="background:#7c3aed">C</div>
+        <div><strong>Demo Insurer C</strong> <span class="tag">Fictional</span><div class="small muted">Pay-per-mile option · App-based</div></div>
+        <button class="btn" data-name="Demo Insurer C">See my rate</button>
+      </div>
+      <div class="card offer">
+        <div class="mark" style="background:#b45309">D</div>
+        <div><strong>Demo Insurer D</strong> <span class="tag">Fictional</span><div class="small muted">Coverage for new drivers · 24/7 claims</div></div>
+        <button class="btn" data-name="Demo Insurer D">See my rate</button>
+      </div>
+      <p class="small muted" style="margin-top:14px">We do not show prices ourselves. Each insurer shows its own price on its own site.</p>
+    </div>
+
+    <aside>
+      <div class="side-note">
+        <strong>For directors: what just happened</strong>
+        <ol class="small" style="padding-left:18px;margin:8px 0 0">
+          <li>Your answers went to an insurance exchange (in the demo: nowhere).</li>
+          <li>Insurers bid in real time to appear in this list. The order follows their bids.</li>
+          <li>When you click "See my rate", that insurer pays us for the click.</li>
+        </ol>
+        <p class="small" style="margin:10px 0 0">Clicks this visit: <strong id="clicks">0</strong></p>
+        <p class="small" style="margin:6px 0 0">Why no prices? In some US states, quoting prices yourself needs an insurance licence. Showing insurers' own offers keeps us a publisher, not an agent (to be confirmed by a US lawyer).</p>
+      </div>
+      <p class="small"><a href="calculator.html">What is one visit worth? Try the calculator →</a></p>
+    </aside>
+  </div>
+</div></main>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3 style="margin-top:0" id="mTitle">Demo click</h3>
+    <p class="small">In the live site, this button opens <strong id="mName"></strong>'s own quote page. The insurer pays Opinodo for this click through the exchange.</p>
+    <p class="small muted">The price of a click is set by a live auction and depends on the state, the driver and the insurer. We have not found a reliable public number for it. Measuring it on our own US traffic is exactly what Step 0 is for.</p>
+    <button class="btn" id="mClose">Back to offers</button>
+  </div>
+</div>
+
+<footer><div class="wrap">Opinodo Build Challenge prototype · December 2026 · Not a real insurance service. Nothing on this site is an insurance offer or advice.</div></footer>
+
+<script>
+(function () {
+  var a = {};
+  try { a = JSON.parse(sessionStorage.getItem('demoQuote') || '{}'); } catch (e) {}
+  if (a.zip) {
+    document.getElementById('title').textContent = '4 insurers ready to quote you in ' + a.zip;
+    var bits = [];
+    if (a.year) bits.push('car from ' + a.year);
+    if (a.age) bits.push('driver ' + a.age);
+    if (a.insured) bits.push(a.insured === 'Yes' ? 'currently insured' : 'not insured now');
+    if (bits.length) document.getElementById('sub').textContent = 'Based on: ' + bits.join(', ') + '. Pick one or more to see your price on their site.';
+  }
+  if (window.matchMedia('(max-width: 760px)').matches) document.getElementById('layout').style.gridTemplateColumns = '1fr';
+  var n = 0, modal = document.getElementById('modal');
+  document.querySelectorAll('.offer .btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      n++; document.getElementById('clicks').textContent = n;
+      document.getElementById('mName').textContent = b.getAttribute('data-name');
+      modal.classList.add('on');
+    });
+  });
+  document.getElementById('mClose').addEventListener('click', function () { modal.classList.remove('on'); });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.classList.remove('on'); });
+})();
+</script>
+</body>
+</html>

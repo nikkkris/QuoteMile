@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote form – Opinodo Insurance Lab demo</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="demo-bar"><strong>Prototype for Opinodo's Build Challenge.</strong> Demo only: no data is sent anywhere and all insurers shown are fictional.</div>
+<header class="site"><div class="wrap">
+  <a class="logo" href="index.html">Opinodo <span>Insurance Lab</span></a>
+  <nav>
+    <a href="index.html" class="active">Demo site</a>
+    <a href="how.html">How we earn</a>
+    <a href="calculator.html">Calculator</a>
+    <a href="story.html">How I got there</a>
+  </nav>
+</div></header>
+
+<main><div class="wrap" style="max-width:720px">
+  <div class="small muted" id="stepLabel">Question 1 of 5</div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <form id="quote" class="card" onsubmit="return false">
+    <div class="step on" data-step="1">
+      <label class="q" for="zip">What is your ZIP code?</label>
+      <input id="zip" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 73301" autocomplete="off">
+      <p class="side-note small"><strong>Behind the scenes:</strong> prices and insurer demand differ by state, so the ZIP code decides which insurers bid for this visitor.</p>
+    </div>
+
+    <div class="step" data-step="2">
+      <label class="q">What year is your car?</label>
+      <div class="choices" data-name="year">
+        <div class="choice">2022–2026</div><div class="choice">2017–2021</div>
+        <div class="choice">2012–2016</div><div class="choice">Older</div>
+      </div>
+      <p class="side-note small"><strong>Behind the scenes:</strong> simple, multiple-choice questions keep the form quick on a phone. Every extra question loses some visitors.</p>
+    </div>
+
+    <div class="step" data-step="3">
+      <label class="q">Do you have car insurance right now?</label>
+      <div class="choices" data-name="insured">
+        <div class="choice">Yes</div><div class="choice">No</div>
+      </div>
+      <p class="side-note small"><strong>Behind the scenes:</strong> this answer matters for revenue. MediaAlpha says publishers earn about 20% more per click when insurers can see the shopper is currently insured.</p>
+    </div>
+
+    <div class="step" data-step="4">
+      <label class="q">How old is the main driver?</label>
+      <div class="choices" data-name="age">
+        <div class="choice">18–24</div><div class="choice">25–34</div>
+        <div class="choice">35–54</div><div class="choice">55+</div>
+      </div>
+      <p class="side-note small"><strong>Behind the scenes:</strong> we ask an age band, not a birth date. We collect only what insurers need to show relevant offers.</p>
+    </div>
+
+    <div class="step" data-step="5">
+      <label class="q">Do you own or rent your home?</label>
+      <div class="choices" data-name="home">
+        <div class="choice">Own</div><div class="choice">Rent</div>
+      </div>
+      <p class="side-note small"><strong>Behind the scenes:</strong> homeowners can be shown home insurance too. Home insurance is the fastest-growing area right now (+70% at EverQuote, +116% at MediaAlpha in Q3 2026).</p>
+      <div class="consent">
+        <strong>Consent text (placeholder).</strong> In the real site, this box holds the consent wording that a US lawyer has approved, and a consent-recording tool saves proof of it. This demo shows offers only and asks for no phone number or email, so no calls or messages can happen.
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <button type="button" class="btn ghost" id="back">Back</button>
+      <button type="button" class="btn" id="next" disabled>Next</button>
+    </div>
+  </form>
+  <p class="small muted" style="text-align:center;margin-top:14px">Your answers stay in this browser tab. Nothing is sent or stored.</p>
+</div></main>
+
+<footer><div class="wrap">Opinodo Build Challenge prototype · December 2026 · Not a real insurance service. Nothing on this site is an insurance offer or advice.</div></footer>
+
+<script>
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var total = steps.length, cur = 1, answers = {};
+  var next = document.getElementById('next'), back = document.getElementById('back');
+  var zip = document.getElementById('zip');
+
+  function valid() {
+    if (cur === 1) return /^\d{5}$/.test(zip.value);
+    var name = steps[cur - 1].querySelector('.choices').getAttribute('data-name');
+    return !!answers[name];
+  }
+  function show() {
+    steps.forEach(function (s, i) { s.classList.toggle('on', i === cur - 1); });
+    document.getElementById('bar').style.width = (cur / total * 100) + '%';
+    document.getElementById('stepLabel').textContent = 'Question ' + cur + ' of ' + total;
+    back.style.visibility = cur === 1 ? 'hidden' : 'visible';
+    next.textContent = cur === total ? 'See my offers' : 'Next';
+    next.disabled = !valid();
+  }
+  zip.addEventListener('input', function () {
+    zip.value = zip.value.replace(/\D/g, '').slice(0, 5);
+    answers.zip = zip.value; next.disabled = !valid();
+  });
+  document.querySelectorAll('.choices').forEach(function (group) {
+    var name = group.getAttribute('data-name');
+    group.querySelectorAll('.choice').forEach(function (c) {
+      c.addEventListener('click', function () {
+        group.querySelectorAll('.choice').forEach(function (o) { o.classList.remove('sel'); });
+        c.classList.add('sel');
+        answers[name] = c.textContent;
+        next.disabled = !valid();
+        if (cur < total) setTimeout(function () { cur++; show(); }, 180);
+      });
+    });
+  });
+  next.addEventListener('click', function () {
+    if (!valid()) return;
+    if (cur < total) { cur++; show(); return; }
+    try { sessionStorage.setItem('demoQuote', JSON.stringify(answers)); } catch (e) {}
+    location.href = 'results.html';
+  });
+  back.addEventListener('click', function () { if (cur > 1) { cur--; show(); } });
+  show();
+})();
+</script>
+</body>
+</html>
